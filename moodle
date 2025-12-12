@@ -1,0 +1,50 @@
+import requests
+import mysql.connector
+
+cep = input(f"Digite o CEP: ")
+url = f"https://viacep.com.br/ws/{cep}/json/"
+resposta = requests.get(url)
+
+if len(cep) != 8:
+    print("CEP inválido")
+    
+if resposta.status_code == 200:
+    dados = resposta.json()
+    print("-----Endereço Encontrado-----")
+    print(f"CEP: {dados["cep"]}")
+    print(f"Logradouro: {dados["logradouro"]}")
+    print(f"Bairro: {dados["bairro"]}")
+    print(f"Cidade: {dados["localidade"]}")
+    print(f"Estado: {dados["uf"]}")
+else:
+    print(f"Erro: {resposta.status_code}")
+
+conexao = mysql.connector.connect(
+    host="localhost",
+    user="root",
+    password="A140663@",
+    database="cadastro",
+    auth_plugin="mysql_native_password"
+)
+print("Conectado!")
+
+cursor = conexao.cursor()
+cursor.execute("select * from cep")
+resultados = cursor.fetchall()
+for linha in resultados:
+    print(linha)
+
+cursor.execute("""
+    CREATE TABLE IF NOT EXISTS usuarios (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        nome VARCHAR(50),
+        email VARCHAR(100)
+    )
+""")
+
+cursor.execute("""
+    INSERT INTO usuarios (nome, email)
+    VALUES (%s, %s)
+""", ("Analice", "analicessouza12@hotmail.com"))
+
+print (conexao.cursor())
